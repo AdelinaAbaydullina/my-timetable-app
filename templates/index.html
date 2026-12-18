@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Моё расписание
+{% endblock %}
+
+{% block content %}
+
+<h2>Моё расписание занятий</h2>
+
+<form method="GET" action="{{ url_for('main.index') }}">
+
+    <p>
+        <label for="search">Поиск по предмету или преподавателю:</label>
+
+        <input
+            id="search"
+            type="text"
+            name="search"
+            placeholder="Введите название или имя"
+            value="{{ search }}"
+        >
+    </p>
+
+    <p>
+        <label for="day">День недели:</label>
+
+        <select id="day" name="day">
+            <option value="">Все дни</option>
+
+            {% for item in days %}
+                <option
+                    value="{{ item }}"
+                    {% if day_filter == item %}selected{% endif %}
+                >
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+    </p>
+
+    <p>
+        <label for="sort">Сортировка:</label>
+
+        <select id="sort" name="sort">
+            <option value="day" {% if sort == "day" %}selected{% endif %}>
+                По дням и времени
+            </option>
+
+            <option value="subject_asc" {% if sort == "subject_asc" %}selected{% endif %}>
+                По названию А–Я
+            </option>
+
+            <option value="subject_desc" {% if sort == "subject_desc" %}selected{% endif %}>
+                По названию Я–А
+            </option>
+
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>
+                Сначала новые записи
+            </option>
+
+            <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>
+                Сначала старые записи
+            </option>
+
+            <option value="teacher_asc" {% if sort == "teacher_asc" %}selected{% endif %}>
+                По преподавателю
+            </option>
+        </select>
+    </p>
+
+    <button type="submit">Применить</button>
+
+    <a href="{{ url_for('main.index') }}">Сбросить</a>
+
+</form>
+
+{% if lessons %}
+
+    {% for day in days %}
+
+        {% if not day_filter or day_filter == day %}
+
+            {% set day_lessons = lessons | selectattr("day", "equalto", day) | list %}
+
+            <h2>{{ day }}</h2>
+
+            {% if day_lessons %}
+
+                {% for lesson in day_lessons %}
+
+                    <div>
+                        <h3>{{ lesson.subject }}</h3>
+
+                        <p>Время: {{ lesson.time }}</p>
+
+                        <p>Преподаватель: {{ lesson.teacher }}</p>
+
+                        <a href="{{ url_for('main.detail', lesson_id=lesson.id) }}">
+                            Подробнее
+                        </a>
+                    </div>
+
+                    <hr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Занятий нет.</p>
+
+            {% endif %}
+
+        {% endif %}
+
+    {% endfor %}
+
+{% else %}
+
+    <p>По вашему запросу ничего не найдено.</p>
+
+{% endif %}
+
+{% endblock %}
